@@ -1,0 +1,285 @@
+{% extends 'base.html' %}
+{% block content %}
+{% include 'nav/home.html' %}
+{% load crispy_forms_tags %}
+<div class="row text-center">
+    <div class="display-5">Add Land Details</div>
+    <div class="mt-2">
+        <button id="connect-wallet-btn" class="btn btn-outline-warning btn-sm">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/3/36/MetaMask_Fox.svg" width="20" height="20">
+            Connect MetaMask
+        </button>
+        <span id="wallet-status" class="text-muted small ms-2">Not Connected</span>
+    </div>
+</div>
+<div class="row mt-5">
+    {% if messages %} {% for message in messages %}
+    <div class="{{ message.tags }}" role="alert">{{ message }}</div>
+    {% endfor %} {% endif %}
+    <div class="col-md-4"></div>
+    <div class="col-md-4">
+        <hr />
+        {% crispy form %}
+
+        <div id="ai-scanner-div" class="alert alert-secondary mt-3 d-none">
+            <h6 class="mb-2"><i class="bi bi-robot"></i> AI Document Scanner</h6>
+            <button type="button" class="btn btn-sm btn-primary mb-2" id="ai-scan-btn">
+                <span class="spinner-border spinner-border-sm d-none" id="ai-spinner" role="status"
+                    aria-hidden="true"></span>
+                Auto-Fill Form
+            </button>
+            <div id="ai-warning" class="text-danger small fw-bold d-none"></div>
+            <div id="ai-success" class="text-success small fw-bold d-none"></div>
+        </div>
+
+        <div class="alert alert-info mt-3">
+            <small>Tip: Add Latitude/Longitude to show on map.</small>
+            <button type="button" class="btn btn-sm btn-secondary mt-2" onclick="getAndSetLocation()">
+                <i class="bi bi-geo-alt"></i> Auto-Detect My Location
+            </button>
+            <span id="loc-status" class="text-muted ms-2"></span>
+        </div>
+    </div>
+    <div class="col-md-4"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/web3@1.10.0/dist/web3.min.js"></script>
+<script src="/static/js/web3_handler.js"></script>
+<script>
+    function getAndSetLocation() {
+        // ... (existing helper) ...
+        const statusSpan = document.getElementById('loc-status');
+        if (!navigator.geolocation) {
+            statusSpan.innerText = "Geolocation is not supported by your browser";
+            return;
+        }
+        statusSpan.innerText = "Locating...";
+        navigator.geolocation.getCurrentPosition((position) => {
+            document.getElementById('id_latitude').value = position.coords.latitude;
+            document.getElementById('id_longitude').value = position.coords.longitude;
+            statusSpan.innerText = "Location Found!";
+            statusSpan.className = "text-success ms-2";
+        }, (error) => {
+            statusSpan.innerText = "Unable to retrieve (allow access)";
+            statusSpan.className = "text-danger ms-2";
+            console.error(error);
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', async function () {
+        const form = document.getElementById('p_form');
+        const walletBtn = document.getElementById('connect-wallet-btn');
+        const walletStatus = document.getElementById('wallet-status');
+        const submitBtn = form.querySelector('input[type="submit"]');
+        const fileInput = document.getElementById('id_photo');
+
+        // --- AI SCANNER LOGIC ---
+        const aiScannerDiv = document.getElementById('ai-scanner-div');
+        const aiScanBtn = document.getElementById('ai-scan-btn');
+        const aiSpinner = document.getElementById('ai-spinner');
+        const aiWarning = document.getElementById('ai-warning');
+        const aiSuccess = document.getElementById('ai-success');
+
+        if (fileInput && aiScannerDiv) {
+            fileInput.addEventListener('change', function () {
+                if (this.files && this.files.length > 0) {
+                    aiScannerDiv.classList.remove('d-none');
+                } else {
+                    aiScannerDiv.classList.add('d-none');
+                }
+            });
+
+            aiScanBtn.addEventListener('click', async function () {
+                if (!fileInput.files || fileInput.files.length === 0) return;
+
+                aiScanBtn.disabled = true;
+                aiSpinner.classList.remove('d-none');
+                aiWarning.classList.add('d-none');
+                aiSuccess.classList.add('d-none');
+
+                const formData = new FormData();
+                formData.append('document', fileInput.files[0]);
+
+                // Fetch CSRF token
+                const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+                try {
+                    const response = await fetch('/api/analyze-document/', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrfToken
+                        },
+                        body: formData
+                    });
+                    const result = await response.json();
+
+                    if (result.status === 'success' && result.data) {
+                        const data = result.data;
+                        if (data.land_area && !isNaN(data.land_area)) document.getElementById('id_land_area').value = data.land_area;
+                        if (data.cost_unit && !isNaN(data.cost_unit)) document.getElementById('id_cost_unit').value = data.cost_unit;
+                        if (data.govt_valuation && !isNaN(data.govt_valuation)) document.getElementById('id_govt_valuation').value = data.govt_valuation;
+
+                        aiSuccess.innerText = "Successfully extracted data from document!";
+                        aiSuccess.classList.remove('d-none');
+
+                        if (data.fraud_warning) {
+                            aiWarning.innerText = "⚠️ FRAUD WARNING: " + data.fraud_warning;
+                            aiWarning.classList.remove('d-none');
+                        }
+                    } else {
+                        aiWarning.innerText = result.message || "Failed to analyze document.";
+                        aiWarning.classList.remove('d-none');
+                    }
+                } catch (err) {
+                    console.error(err);
+                    aiWarning.innerText = "Error analyzing document.";
+                    aiWarning.classList.remove('d-none');
+                } finally {
+                    aiScanBtn.disabled = false;
+                    aiSpinner.classList.add('d-none');
+                }
+            });
+        }
+        // --- END AI SCANNER LOGIC ---
+
+        // Check Server/Contract Status first
+        try {
+            const response = await fetch('/contract-config/');
+            const config = await response.json();
+            if (!config.address || !config.abi) {
+                // Blockchain is offline on server
+                console.warn("Blockchain contract not found.");
+                if (submitBtn) {
+                    submitBtn.value = "Save Details (Blockchain Offline)";
+                    submitBtn.classList.remove('btn-primary');
+                    submitBtn.classList.add('btn-secondary');
+                    // Disable the MetaMask interceptor by flagging it
+                    submitBtn.dataset.blockchainOffline = "true";
+                }
+                if (walletStatus) walletStatus.innerText = "Blockchain Offline";
+            }
+        } catch (e) {
+            console.error("Config check failed", e);
+        }
+
+        // --- DYNAMIC GOVT VALUATION LOGIC ---
+        const areaInput = document.getElementById('id_land_area');
+        const govtValInput = document.getElementById('id_govt_valuation');
+        if (areaInput && govtValInput) {
+            // Assume a standard rate of 2000 Rs per sq ft for the guideline
+            const calculateValuation = () => {
+                const area = parseFloat(areaInput.value);
+                if (!isNaN(area)) {
+                    govtValInput.value = Math.floor(area * 2000);
+                } else {
+                    govtValInput.value = '';
+                }
+            };
+            areaInput.addEventListener('input', calculateValuation);
+            // In case it was auto-filled by AI before the event was bound
+            calculateValuation();
+        }
+        // --- END DYNAMIC GOVT VALUATION LOGIC ---
+
+        // Initial check
+        if (typeof window.ethereum !== 'undefined') {
+            const accounts = await window.ethereum.request({ method: 'eth_accounts' });
+            if (accounts.length > 0) {
+                walletStatus.innerText = "Connected: " + accounts[0].substring(0, 6) + "...";
+                walletStatus.className = "text-success small ms-2";
+                walletBtn.style.display = 'none';
+            }
+        }
+
+        if (walletBtn) {
+            walletBtn.addEventListener('click', async () => {
+                if (typeof window.ethereum === 'undefined') {
+                    alert("MetaMask is NOT installed!");
+                    return;
+                }
+                try {
+                    const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+                    walletStatus.innerText = "Connected: " + accounts[0].substring(0, 6) + "...";
+                    walletStatus.className = "text-success small ms-2";
+                    walletBtn.style.display = 'none';
+                } catch (err) {
+                    console.error(err);
+                    alert("Connection failed.");
+                }
+            });
+        }
+
+        if (!form) return;
+
+        if (submitBtn) {
+            submitBtn.value = "Register on Blockchain & Save";
+
+            submitBtn.addEventListener('click', async function (e) {
+                // If already processed OR blockchain is offline, let the form submit naturally
+                if (submitBtn.dataset.processed === "true" || submitBtn.dataset.blockchainOffline === "true") return;
+
+                e.preventDefault();
+
+                const location = document.getElementById('id_address').value;
+                const area = document.getElementById('id_land_area').value;
+                const price = document.getElementById('id_cost_unit').value;
+                let ipfsHash = "QmSimulated00000000000000000000000000000000"; // Default
+
+                if (!location || !area || !price) {
+                    alert("Please fill all fields first.");
+                    return;
+                }
+
+                submitBtn.disabled = true;
+                submitBtn.value = "Uploading to IPFS...";
+
+                // 1. Upload to IPFS first
+                if (fileInput && fileInput.files.length > 0) {
+                    try {
+                        ipfsHash = await uploadToIPFS(fileInput.files[0]);
+                        console.log("IPFS Hash:", ipfsHash);
+                    } catch (err) {
+                        console.error("IPFS Error", err);
+                        alert("IPFS Upload Failed. Continuing with dummy hash.");
+                    }
+                }
+
+                submitBtn.value = "Processing MetaMask Transaction...";
+
+                // 2. Register on Blockchain with IPFS Hash
+                const landId = Date.now();
+                let txHash = null;
+
+                // Check if MetaMask is installed before trying
+                if (window.ethereum) {
+                    txHash = await registerLandOnBlockchain(landId, location, area, price, ipfsHash);
+                } else {
+                    // MetaMask not found
+                    if (confirm("MetaMask extension not found and is required for secure client-side signing.\n\nDo you want to proceed with Server-Side Registration (less secure) instead?")) {
+                        // Proceed without txHash, backend will handle it
+                        // Proceed without txHash, backend will handle it
+                        submitBtn.dataset.processed = "true";
+                        HTMLFormElement.prototype.submit.call(form);
+                        return;
+                    }
+                }
+
+                if (txHash) {
+                    document.getElementById('id_tx_hash').value = txHash;
+                    submitBtn.dataset.processed = "true";
+                    HTMLFormElement.prototype.submit.call(form);
+                } else if (window.ethereum) {
+                    // Only re-enable if we tried web3 and failed/rejected
+                    submitBtn.disabled = false;
+                    submitBtn.value = "Register on Blockchain & Save";
+                } else {
+                    // User cancelled the fallback confirm
+                    submitBtn.disabled = false;
+                    submitBtn.value = "Register on Blockchain & Save";
+                }
+            });
+        }
+    });
+</script>
+
+{% endblock content %}

@@ -1,0 +1,167 @@
+{% load static %}
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Land Registration System Using Blockchain Technology</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-GLhlTQ8iRABdZLl6O3oVMWSktQOp6b7In1Zl3/Jr59b6EGGoI1aFkw7cmDA6j6gD" crossorigin="anonymous" />
+  <style>
+    .asteriskField {
+      color: red !important;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container-fluid">{% block content %}{% endblock %}</div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-w76AqPfDkMBDXo30jS1Sgez6pr3x5MlQ1ZAGC+nuZB+EYdgRZgiwxhTBTkF7CXvN"
+    crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.3/dist/jquery.min.js"></script>
+  {% block scripts %}{% endblock scripts %}
+
+  <!-- Google Icons for Chatbot -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.3/font/bootstrap-icons.css">
+
+  <!-- Floating Chatbot UI -->
+  <div id="ai-chatbot" style="position: fixed; bottom: 20px; right: 20px; z-index: 9999;">
+    <!-- Chat Window -->
+    <div id="ai-chat-window" class="card shadow d-none"
+      style="width: 320px; height: 400px; display: flex; flex-direction: column;">
+      <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center p-2">
+        <span><i class="bi bi-robot"></i> Blockchain Assistant</span>
+        <button type="button" class="btn-close btn-close-white btn-sm" onclick="toggleChat()"></button>
+      </div>
+      <div id="ai-chat-body" class="card-body bg-light overflow-auto p-2" style="flex-grow: 1;">
+        <div class="mb-2 text-start">
+          <div class="d-inline-block bg-white text-dark p-2 rounded shadow-sm border"
+            style="font-size: 0.9em; max-width: 90%; line-height: 1.4;">
+            Hi! I'm your AI assistant. Ask me anything about this Land Registration System!
+          </div>
+        </div>
+      </div>
+      <div class="card-footer p-2 bg-white">
+        <form id="ai-chat-form" class="m-0 d-flex gap-1" onsubmit="sendChat(event)">
+          {% csrf_token %}
+          <input type="text" id="ai-chat-input" class="form-control form-control-sm" placeholder="Ask a question..."
+            autocomplete="off" required>
+          <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-send"></i></button>
+        </form>
+      </div>
+    </div>
+    <!-- Toggle Button -->
+    <button id="ai-chat-toggle" class="btn btn-primary rounded-circle shadow mt-2 float-end"
+      style="width: 60px; height: 60px; font-size: 24px;" onclick="toggleChat()">
+      <i class="bi bi-chat-dots"></i>
+    </button>
+  </div>
+
+  <!-- Chatbot Logic -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Automatically open the chatbot 1.5 seconds after page loads
+      setTimeout(() => {
+        const chatWindow = document.getElementById('ai-chat-window');
+        if (chatWindow && chatWindow.classList.contains('d-none')) {
+          toggleChat();
+        }
+      }, 1500);
+    });
+
+    function toggleChat() {
+      const chatWindow = document.getElementById('ai-chat-window');
+      if (chatWindow.classList.contains('d-none')) {
+        chatWindow.classList.remove('d-none');
+        chatWindow.classList.add('d-flex');
+      } else {
+        chatWindow.classList.add('d-none');
+        chatWindow.classList.remove('d-flex');
+      }
+    }
+
+    async function sendChat(e) {
+      e.preventDefault();
+      const inputField = document.getElementById('ai-chat-input');
+      const chatBody = document.getElementById('ai-chat-body');
+      const message = inputField.value.trim();
+      if (!message) return;
+
+      // Add user message
+      chatBody.innerHTML += `
+                <div class="mb-2 text-end">
+                    <div class="d-inline-block bg-primary text-white p-2 rounded shadow-sm text-start" style="font-size: 0.9em; max-width: 85%;">
+                        ${message}
+                    </div>
+                </div>
+            `;
+      inputField.value = '';
+      chatBody.scrollTop = chatBody.scrollHeight; // Scroll to bottom
+
+      // Add typing indicator
+      const typingId = 'typing-' + Date.now();
+      chatBody.innerHTML += `
+                <div id="${typingId}" class="mb-2 text-start">
+                    <div class="d-inline-block bg-white text-dark p-2 rounded shadow-sm border" style="font-size: 0.9em;">
+                        <span class="spinner-grow spinner-grow-sm text-primary" role="status" aria-hidden="true"></span> Thinking...
+                    </div>
+                </div>
+            `;
+      chatBody.scrollTop = chatBody.scrollHeight;
+
+      const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+      try {
+        const response = await fetch('/api/chat/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken
+          },
+          body: JSON.stringify({ message: message })
+        });
+
+        const data = await response.json();
+        document.getElementById(typingId).remove();
+
+        if (data.status === 'success') {
+          // Parse basic Markdown (Bold, Links, and Newlines)
+          let htmlReply = data.reply.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
+          htmlReply = htmlReply.replace(/\*(.*?)\*/g, '<i>$1</i>');
+          htmlReply = htmlReply.replace(/\[(.*?)\]\((.*?)\)/g, '<br><a href="$2" class="btn btn-sm btn-info text-white mt-2 border border-dark"><i class="bi bi-box-arrow-up-right"></i> $1</a>');
+          htmlReply = htmlReply.replace(/\n/g, '<br>');
+
+          chatBody.innerHTML += `
+                        <div class="mb-2 text-start">
+                            <div class="d-inline-block bg-white text-dark p-2 rounded shadow-sm border" style="font-size: 0.9em; max-width: 90%; line-height: 1.4;">
+                                ${htmlReply}
+                            </div>
+                        </div>
+                    `;
+        } else {
+          chatBody.innerHTML += `
+                        <div class="mb-2 text-start">
+                            <div class="d-inline-block bg-danger text-white p-2 rounded shadow-sm" style="font-size: 0.9em;">
+                                Error: ${data.message}
+                            </div>
+                        </div>
+                    `;
+        }
+      } catch (err) {
+        document.getElementById(typingId).remove();
+        chatBody.innerHTML += `
+                    <div class="mb-2 text-start">
+                        <div class="d-inline-block bg-danger text-white p-2 rounded shadow-sm" style="font-size: 0.9em;">
+                            Failed to connect to AI.
+                        </div>
+                    </div>
+                `;
+      }
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }
+  </script>
+</body>
+
+</html>

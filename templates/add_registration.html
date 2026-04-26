@@ -1,0 +1,53 @@
+{% extends 'base.html' %} {% block content %} {% include 'nav/home.html' %}{% load crispy_forms_tags %}
+
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-10">
+      <h2 class="mb-4">Finalize Land Registrations</h2>
+      <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> This page shows requests you have <strong>Accepted</strong>.
+        Click "Register" to create the deed and record on Blockchain.
+      </div>
+
+      {% if land_requests %}
+      <div class="card shadow-sm">
+        <div class="card-body p-0">
+          <table class="table table-hover table-striped mb-0">
+            <thead class="table-dark">
+              <tr>
+                <th>Req ID</th>
+                <th>Land Location</th>
+                <th>Buyer Name</th>
+                <th>Buyer Contact</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for land in land_requests %}
+              <tr>
+                <td>{{land.id}}</td>
+                <td>{{land.land.address}}</td>
+                <td>{{land.buyer.name}}</td>
+                <td>{{land.buyer.pno}}</td>
+                <td>
+                  <a href="/register_land/{{land.id}}" class="btn btn-success btn-sm">
+                    <i class="bi bi-pen"></i> Register Deed
+                  </a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% else %}
+      <div class="text-center py-5 border rounded bg-light">
+        <h4 class="text-muted">No Pending Registrations</h4>
+        <p>You have no accepted requests waiting for registration.</p>
+        <a href="/viewrequest" class="btn btn-outline-primary">Go to Buyer Requests</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock content %}

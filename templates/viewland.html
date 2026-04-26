@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% block content %}
+{% include 'nav/home1.html' %}
+
+<div class="row text-center mt-4">
+  {% if search_query %}
+  <div class="display-5">Lands near <span class="text-primary">"{{ search_query }}"</span></div>
+  <div class="mt-2">
+    <a href="{% url 'viewland' %}" class="btn btn-outline-secondary btn-sm rounded-pill"><i class="bi bi-x-circle"></i>
+      Clear Search</a>
+  </div>
+  {% else %}
+  <div class="display-5">Available Lands</div>
+  {% endif %}
+</div>
+
+<div class="container mt-5 mb-5">
+  <!-- Map Container -->
+  <div id="map" style="height: 400px; width: 100%;" class="mb-4 rounded shadow"></div>
+
+  <div class="row">
+    {% for i in land %}
+    <div class="col-md-4 mb-4">
+      <div class="card h-100 shadow-sm">
+        <img class="card-img-top" src="/static/images/{{i.photo_name}}" alt="Card image cap"
+          style="height: 200px; object-fit: cover;">
+        <div class="card-body">
+          <h5 class="card-title">{{ i.address }}</h5>
+          <p class="card-text">
+            <strong>Area:</strong> {{ i.land_area }} sq ft<br>
+            <strong>Price:</strong> Rs. {{ i.cost_unit }}<br>
+            <strong>Landmark:</strong> {{ i.landmark }}
+          </p>
+          <a href="{% url 'makerequst' i.id %}" class="btn btn-primary w-100 mb-2">Request Land</a>
+          <a href="https://meet.jit.si/LandRegistry-Land-{{i.id}}-Owner" target="_blank"
+            class="btn btn-outline-info w-100 mb-2">
+            <i class="bi bi-camera-video"></i> Video Call Owner
+          </a>
+          <a href="{% url 'verify_land' i.id %}" class="btn btn-outline-success w-100 mb-2">Verify on Blockchain</a>
+          <button class="btn btn-warning w-100 text-dark fw-bold" onclick="getInsights({{ i.id }}, '{{ i.address }}')">
+            <i class="bi bi-lightbulb"></i> Generate AI Insights
+          </button>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- AI Insights Modal -->
+<div class="modal fade" id="aiInsightsModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header bg-warning text-dark">
+        <h5 class="modal-title"><i class="bi bi-stars"></i> AI Property Insights</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <h6 id="insight-title" class="fw-bold mb-3"></h6>
+        <div id="insight-spinner" class="text-center my-4 d-none">
+          <div class="spinner-border text-warning" role="status">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+          <p class="mt-2 text-muted small">Gemini AI is analyzing this property...</p>
+        </div>
+        <div id="insight-content" class="text-start"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Leaflet CSS & JS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css"
+  integrity="sha256-kLaT2GOSpHechhsozzB+flnD+zUyjE2LlfWPgU04xyI=" crossorigin="" />
+<script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"
+  integrity="sha256-WBkoXOwTeyKclOHuWtc+i2uENFpDZ9YPdf5Hf+D7ewM=" crossorigin=""></script>
+
+<script>
+  // Initialize Map
+  var map = L.map('map').setView([20.5937, 78.9629], 5); // Default center India
+
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  }).addTo(map);
+
+  // Add Markers
+  {% for i in land %}
+  {% if i.latitude and i.longitude %}
+  L.marker([{{ i.latitude }}, {{ i.longitude }}]).addTo(map)
+    .bindPopup("<b>{{ i.address }}</b><br>Price: {{ i.cost_unit }}<br>Area: {{ i.land_area }}")
+    .openPopup();
+  {% endif %}
+  {% endfor %}
+
+  // AI Insights Logic
+  async function getInsights(landId, landAddress) {
+    const modal = new bootstrap.Modal(document.getElementById('aiInsightsModal'));
+    modal.show();
+
+    document.getElementById('insight-title').innerText = "Analyzing: " + landAddress;
+    document.getElementById('insight-content').innerHTML = "";
+    document.getElementById('insight-spinner').classList.remove('d-none');
+
+    try {
+      const response = await fetch('/api/land-insights/' + landId + '/');
+      const data = await response.json();
+
+      document.getElementById('insight-spinner').classList.add('d-none');
+
+      if (data.status === 'success') {
+        // Convert markdown bullets to HTML list
+        const htmlContent = data.insights.replace(/\n\*/g, '<br>•').replace(/\n-/g, '<br>•').replace(/\*\*/g, '<b>').replace(/\*\*/g, '</b>');
+        document.getElementById('insight-content').innerHTML = `<p>${htmlContent}</p>`;
+      } else {
+        document.getElementById('insight-content').innerHTML = `<p class="text-danger">Failed to generate insights: ${data.message}</p>`;
+      }
+    } catch (err) {
+      document.getElementById('insight-spinner').classList.add('d-none');
+      document.getElementById('insight-content').innerHTML = `<p class="text-danger">Error connecting to AI service.</p>`;
+    }
+  }
+</script>
+{% endblock %}

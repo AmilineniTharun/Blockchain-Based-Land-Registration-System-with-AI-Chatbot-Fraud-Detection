@@ -1,0 +1,60 @@
+{% extends 'base.html' %} {% block content %} {% include 'nav/home1.html' %}
+
+<div class="container mt-4">
+  <h2 class="mb-4">My Registered Lands</h2>
+  {% if registrations %}
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover">
+      <thead class="table-dark">
+        <tr>
+          <th>Reg ID</th>
+          <th>Land Location</th>
+          <th>Seller</th>
+          <th>Area (sq ft)</th>
+          <th>Price</th>
+          <th>Date</th>
+          <th>Documents</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for reg in registrations %}
+        <tr>
+          <td>{{ reg.id }}</td>
+          <td>{{ reg.land.address }}</td>
+          <td>{{ reg.seller.name }}</td>
+          <td>{{ reg.total_land }}</td>
+          <td>Rs {{ reg.total_amount }}</td>
+          <td>{{ reg.date }}</td>
+          <td>
+            <a href="/static/pdf/{{reg.id}}.pdf" target="_blank" class="btn btn-sm btn-info">
+              <i class="bi bi-file-earmark-pdf"></i> View Deed (PDF)
+            </a>
+            <!-- Add IPFS Link if available -->
+            {% if reg.land.ipfs_hash %}
+            <a href="https://gateway.pinata.cloud/ipfs/{{ reg.land.ipfs_hash }}" target="_blank"
+              class="btn btn-sm btn-secondary mt-1">
+              IPFS Image
+            </a>
+            {% endif %}
+          </td>
+          <td>
+            <!-- Verify Link -->
+            <a href="/verify/{{ reg.land.id }}" class="btn btn-sm btn-success">
+              Verify on Blockchain
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="alert alert-warning text-center">
+    <h4>No Registrations Found</h4>
+    <p>You haven't purchased any land yet. Go to <a href="/viewland">View Lands</a> to make a request.</p>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock content %}

@@ -1,0 +1,66 @@
+{% extends 'base.html' %} {% block content %} {% include 'nav/home.html' %}
+
+<div class="container mt-5">
+  <h2 class="mb-4">Buyer Requests</h2>
+  <div class="card shadow-sm">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-dark">
+            <tr>
+              <th>Req ID</th>
+              <th>Buyer Details</th>
+              <th>Land Address</th>
+              <th>Area / Price</th>
+              <th>Communication</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for l in lands %}
+            <tr>
+              <td>#{{l.id}}</td>
+              <td>
+                <strong>{{l.buyer.name}}</strong><br>
+                <small class="text-muted">{{l.buyer.email}}</small><br>
+                <small class="text-muted">{{l.buyer.pno}}</small>
+              </td>
+              <td style="max-width: 200px;">{{l.land.address}}</td>
+              <td>
+                Requested: <strong>{{l.total_land}} sq.ft</strong><br>
+                Available: {{l.land.land_area}} sq.ft<br>
+                Price: Rs {{l.total_amount}}
+              </td>
+              <td>
+                <a href="https://meet.jit.si/LandRegistry-Req{{l.id}}-Land{{l.land.id}}" target="_blank"
+                  class="btn btn-sm btn-outline-primary w-100">
+                  <i class="bi bi-camera-video"></i> Video Call
+                </a>
+              </td>
+              <td>
+                <div class="btn-group-vertical w-100">
+                  <a href="/updaterequest/{{l.id}}?status=accept" class="btn btn-sm btn-success mb-1">
+                    Accept
+                  </a>
+                  <a href="/updaterequest/{{l.id}}?status=reject" class="btn btn-sm btn-danger">
+                    Reject
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="6" class="text-center py-5 text-muted">
+                <h4>No Requests Yet</h4>
+                <p>Wait for buyers to find your property!</p>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock content %}

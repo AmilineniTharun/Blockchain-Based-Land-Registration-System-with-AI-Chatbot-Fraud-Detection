@@ -1,0 +1,45 @@
+{% extends "base.html" %} {% block content %} {% include "nav/mainnav.html" %}
+
+<div class="row mt-5">
+  <div class="col-md-4"></div>
+
+  <div class="col-md-4">
+    <p class="lead">
+    <h1>Login to your account</h1>
+    </p>
+    <hr />
+    {% if messages %} {% for message in messages %}
+    <div class="{{ message.tags }}" role="alert">{{ message }}</div>
+    {% endfor %} {% endif %}
+    <form action="/login/" method="post">
+      {% csrf_token %}
+      <div class="form-group" style="margin-top: 20px">
+        <label for="username">Email</label>
+        <input type="email" class="form-control" name="email" id="username" placeholder="Enter username" required />
+      </div>
+      <div class="form-group" style="margin-top: 20px">
+        <label for="password">Password</label>
+        <input type="password" class="form-control" name="password" id="password" placeholder="Enter password"
+          required />
+      </div>
+      <div class="form-group" style="margin-top: 20px">
+        <!-- <label for="user_identity">Select User Type</label> -->
+        <select class="form-control" name="utype" id="user_identity">
+          <option value="SelectState">Select User Type</option>
+          <option value="Seller">Seller</option>
+          <option value="Buyer">Buyer</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary" style="margin-top: 20px">
+        Login
+      </button>
+
+      <a href="/register" class="btn btn-link" style="margin-top: 20px">
+        Don't have an account? Register
+      </a>
+    </form>
+  </div>
+</div>
+<div class="col-md-4"></div>
+
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends 'base.html' %} {% block content %} {% include 'nav/home1.html' %}
+
+<div class="row mt-5 justify-content-center">
+  <!-- Land Details Card -->
+  <div class="col-md-5 mb-4">
+    <div class="card shadow-sm h-100">
+      <img src="/static/images/{{land.photo_name}}" alt="{{land.address}} photo" class="card-img-top"
+        style="height: 250px; object-fit: cover;" />
+      <div class="card-body">
+        <h4 class="card-title text-primary mb-3">Property Details</h4>
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item d-flex justify-content-between">
+            <span>Address:</span> <strong>{{land.address}}</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span>Available Area:</span> <strong>{{land.land_area}} sq.ft</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span>Cost per Unit:</span> <strong>Rs <span id="unit_cost">{{land.cost_unit}}</span></strong>
+          </li>
+          <li class="list-group-item">
+            <small class="text-muted">Owner: {{land.owner_name}} ({{land.owner_email}})</small>
+          </li>
+          <li class="list-group-item">
+            <a href="https://meet.jit.si/LandRegistry-Land-{{land.id}}-Owner" target="_blank"
+              class="btn btn-info w-100 text-white">
+              <i class="bi bi-camera-video"></i> Video Call Owner
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Request Form -->
+  <div class="col-md-5 mb-4">
+    <div class="card shadow border-primary">
+      <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">Send Purchase Request</h5>
+      </div>
+      <div class="card-body">
+        <form action=" " method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label for="total_land" class="form-label">Area Required (sq.ft)</label>
+            <input type="number" class="form-control form-control-lg" placeholder="Ex: 1200" name="total_land"
+              id="total_land" required />
+            <div class="form-text">Cannot exceed {{land.land_area}} sq.ft</div>
+          </div>
+
+          <div class="mb-4">
+            <label for="total_amount" class="form-label">Total Estimated Cost (Rs)</label>
+            <input type="number" class="form-control form-control-lg bg-light" name="total_amount" placeholder="0"
+              id="total_amount" readonly />
+          </div>
+
+          <div class="d-grid">
+            <button type="submit" class="btn btn-primary btn-lg">Submit Request</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock content %} {% block scripts %}
+
+<script>
+  $(document).ready(function () {
+    $("#total_land").on("keyup", function () {
+      let total_land = Number($("#total_land").val());
+      let unit_cost = Number($("#unit_cost").text());
+      if (total_land > Number({{ land.land_area }})){
+    alert("Land Required is greater than available land");
+    $("#total_land").val("");
+    $("#total_amount").val("");
+    return;
+  }
+  let total_amount = total_land * unit_cost;
+  $("#total_amount").val(total_amount);
+    });
+  });
+</script>
+
+{% endblock scripts %}

@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block content %}
+{% include 'nav/home.html' %}
+
+<div class="container mt-5">
+    <h2 class="text-center mb-4">Blockchain Explorer Dashboard</h2>
+
+    <div class="row text-center">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Total Lands</h5>
+                    <p class="display-4">{{ total_lands }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-success text-white mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Verified on Blockchain</h5>
+                    <p class="display-4">{{ verified_lands }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-info text-white mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Total Value (Rs)</h5>
+                    <p class="display-6">{{ total_value }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-md-6">
+            <canvas id="landsChart"></canvas>
+        </div>
+        <div class="col-md-6">
+            <canvas id="valueChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('landsChart');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Verified (On-Chain)', 'Pending/Legacy'],
+            datasets: [{
+                label: 'Lands',
+                data: [{{ verified_lands }}, {{ total_lands }} - {{ verified_lands }}],
+        backgroundColor: ['#28a745', '#dc3545'],
+            }]
+        },
+        options: {
+        plugins: {
+            title: {
+                display: true,
+                text: 'Blockchain Verification Status'
+            }
+        }
+    }
+    });
+
+    const ctx2 = document.getElementById('valueChart');
+    new Chart(ctx2, {
+        type: 'bar',
+        data: {
+            labels: ['Total Value'],
+            datasets: [{
+                label: 'Market Value',
+                data: [{{ total_value }}],
+            backgroundColor: ['#17a2b8'],
+        }]
+    }
+    });
+</script>
+{% endblock %}

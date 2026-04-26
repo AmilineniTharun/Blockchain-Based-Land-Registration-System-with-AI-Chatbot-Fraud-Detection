@@ -1,0 +1,178 @@
+Attempting to install solc...
+Solc installed/verified.
+Attempting to install solc...
+Solc installed/verified.
+Attempting to install solc...
+Solc installed/verified.
+Initializing Blockchain instance...
+Connected to Blockchain. Block: 0
+Attempting to install solc...
+Solc installed/verified.
+Attempting to install solc...
+Solc installed/verified.
+Attempting to install solc...
+Solc installed/verified.
+Attempting to install solc...
+Solc installed/verified.
+Attempting to install solc...
+Solc installed/verified.
+Attempting to install solc...
+Solc installed/verified.
+Attempting to install solc...
+Solc installed/verified.
+Attempting to install solc...
+Solc installed/verified.
+Attempting to install solc...
+Solc installed/verified.
+Attempting to install solc...
+Solc installed/verified.
+Attempting to install solc...
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Initializing Blockchain instance...
+Connected to Blockchain. Block: 3
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Initializing Blockchain instance...
+Failed to connect to Blockchain
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Initializing Blockchain instance...
+Failed to connect to Blockchain
+Initializing Blockchain instance...
+Failed to connect to Blockchain
+Initializing Blockchain instance...
+Failed to connect to Blockchain
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Initializing Blockchain instance...
+Failed to connect to Blockchain
+Initializing Blockchain instance...
+Failed to connect to Blockchain
+Initializing Blockchain instance...
+Failed to connect to Blockchain
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Initializing Blockchain instance...
+Failed to connect to Blockchain
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Initializing Blockchain instance...
+Connected to Blockchain. Block: 0
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Initializing Blockchain instance...
+Connected to Blockchain. Block: 0
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Initializing Blockchain instance...
+Connected to Blockchain. Block: 0
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Initializing Blockchain instance...
+Failed to connect to Blockchain
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.
+Attempting to install solc... SKIPPING AUTO-INSTALL
+Solc installed/verified.

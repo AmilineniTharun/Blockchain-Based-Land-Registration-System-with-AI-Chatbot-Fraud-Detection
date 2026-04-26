@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block content %}
+{% include 'nav/home.html' %}
+
+<div class="container mt-5">
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h3>Blockchain Verification Certificate</h3>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4 text-center">
+                    <img src="/static/images/{{ land.photo_name }}" class="img-fluid rounded" alt="Land Image">
+                    <br><br>
+                    {% if land.ipfs_hash %}
+                    <a href="https://gateway.pinata.cloud/ipfs/{{ land.ipfs_hash }}" target="_blank"
+                        class="btn btn-sm btn-info">View on IPFS</a>
+                    {% endif %}
+                </div>
+                <div class="col-md-8">
+                    <h5 class="card-title">Property ID: {{ land.id }}</h5>
+                    <p><strong>Owner:</strong> {{ land.owner_name }} ({{ land.owner_email }})</p>
+                    <p><strong>Location:</strong> {{ land.address }}</p>
+                    <p><strong>Area:</strong> {{ land.land_area }} sq ft</p>
+                    <p><strong>Price:</strong> {{ land.cost_unit }}</p>
+                    <hr>
+                    <h5>Blockchain Details</h5>
+                    <p><strong>Transaction Hash:</strong> <span class="text-muted">{{ land.tx_hash }}</span></p>
+                    <p><strong>Block Number:</strong> {{ land.block_number }}</p>
+                    <p><strong>Smart Contract Address:</strong> {{ contract_address }}</p>
+
+                    <div class="alert alert-success mt-3">
+                        <i class="bi bi-check-circle-fill"></i> This property is verified on the Ethereum Blockchain.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

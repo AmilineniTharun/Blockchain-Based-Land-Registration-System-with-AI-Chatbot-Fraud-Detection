@@ -1,0 +1,9 @@
+django==4.1.5
+gunicorn==20.1.0
+django-crispy-forms
+crispy_bootstrap5
+web3
+py-solc-x
+scikit-learn
+google-generativeai
+python-dotenv

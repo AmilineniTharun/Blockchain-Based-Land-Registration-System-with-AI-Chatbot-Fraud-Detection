@@ -1,0 +1,16 @@
+# Land Registration System Using Blockchain Technology
+
+[Land Registration System Using Blockchain Technology](http://127.0.0.1:8000/)
+- 
+            [Register](http://127.0.0.1:8000/register)
+          
+- 
+            [Login](http://127.0.0.1:8000/login)
+          
+[Register](http://127.0.0.1:8000/register)
+[Login](http://127.0.0.1:8000/login)
+
+#### Land Registration System Using Blockchain Technology
+The blockchain technologies are spread in the form of a worldwide ledger that is available to everybody within the Blockchain. Blockchain technology has the potential to be extremely beneficial for storing vital information and data. The goal of this digital network is to create a completely secure database that is traceable and activated via protocols. Each user receives the prior in order to manage their assets. These assets are sustained by the act of singular truth. These blockchain assets work together to create a block where users may register and occupy their base. This is due to the difficulty of maintaining a single truth. At times, these informative records will be incomplete and un-digitized, and the interaction will take place physically through voice or paper.
+This project is developed using Python , Html ,Css , Javascript
+[Get Started Here](http://127.0.0.1:8000/register)
